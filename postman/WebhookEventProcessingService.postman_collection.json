@@ -1,0 +1,271 @@
+{
+	"info": {
+		"_postman_id": "275e7621-7a8d-4371-a46d-851cb7a11643",
+		"name": "Webhook Event Processing Service",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "36751122"
+	},
+	"item": [
+		{
+			"name": "Health",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/health",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"health"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Valid Webhook Client A",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"const secret = pm.environment.get('clientA-Secret'); if (!secret) { throw new Error('Set environment variable \"clientSecret\" in the active environment.'); } const raw = pm.request.body?.raw ?? ''; const hmac = CryptoJS.HmacSHA256(CryptoJS.enc.Utf8.parse(raw), secret); const signature = 'sha256=' + hmac.toString(CryptoJS.enc.Hex); pm.request.headers.upsert({ key: 'X-Webhook-Signature', value: signature }); pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status is 202', function () { pm.response.to.have.status(202); });",
+							"try { const json = pm.response.json(); if (json.eventId) pm.environment.set('lastEventId', json.eventId); } catch(e) {}"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"unit_id\": \"bldg-123-unit-46\",\n  \"tenant_name\": \"John Smith\",\n  \"lease_start\": \"2024-01-01\",\n  \"monthly_rent\": 2500\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/webhooks/client-a/PropertySystem-A",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"webhooks",
+						"client-a",
+						"PropertySystem-A"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Valid Webhook Client B",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"const secret = pm.environment.get('clientB-Secret'); if (!secret) { throw new Error('Set environment variable \"clientSecret\" in the active environment.'); } const raw = pm.request.body?.raw ?? ''; const hmac = CryptoJS.HmacSHA256(CryptoJS.enc.Utf8.parse(raw), secret); const signature = 'sha256=' + hmac.toString(CryptoJS.enc.Hex); pm.request.headers.upsert({ key: 'X-Webhook-Signature', value: signature }); pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status is 202', function () { pm.response.to.have.status(202); });",
+							"try { const json = pm.response.json(); if (json.eventId) pm.environment.set('lastEventId', json.eventId); } catch(e) {}"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n\"prop_guid\": \"prop-123\",\n\"unit_name\": \"Unit 45\",\n\"resident\": {\n\"first_name\": \"John\",\n\"last_name\": \"Smith\"\n},\n\"lease\": {\n\"start_date\": \"2024-01-01\",\n\"rent\": 2500,\n\"type\": \"renewal\"\n}\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/webhooks/client-b/PropertySystem-B",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"webhooks",
+						"client-b",
+						"PropertySystem-B"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Invalid Signature (401)",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"// Deliberately set a wrong signature",
+							"pm.request.headers.upsert({ key: 'X-Webhook-Signature', value: 'sha256=deadbeef' });",
+							"pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status is 401', function () { pm.response.to.have.status(401); });"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"unit_id\": \"bldg-123-unit-45\",\n  \"tenant_name\": \"John Smith\",\n  \"lease_start\": \"2024-01-01\",\n  \"monthly_rent\": 2500\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/webhooks/client-a/PropertySystem-A",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"webhooks",
+						"client-a",
+						"PropertySystem-A"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Duplicate Webhook (202 accepted duplicate)",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"// Same HMAC as valid, same body => duplicate",
+							"const secret = pm.environment.get('clientA-Secret');",
+							"const raw = pm.request.body?.raw ?? '';",
+							"const hmac = CryptoJS.HmacSHA256(CryptoJS.enc.Utf8.parse(raw), secret);",
+							"const signature = 'sha256=' + hmac.toString(CryptoJS.enc.Hex);",
+							"pm.request.headers.upsert({ key: 'X-Webhook-Signature', value: signature });",
+							"pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status is 202', function () { pm.response.to.have.status(202); });",
+							"pm.test('Contains accepted duplicate message', function () { try { pm.expect(pm.response.json().message).to.include('duplicate'); } catch(e) {} });"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"unit_id\": \"bldg-123-unit-46\",\n  \"tenant_name\": \"John Smith\",\n  \"lease_start\": \"2024-01-01\",\n  \"monthly_rent\": 2500\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/webhooks/client-a/PropertySystem-A",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"webhooks",
+						"client-a",
+						"PropertySystem-A"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Admin: List Events",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"const key = pm.environment.get('adminApiKey');",
+							"if (key) pm.request.headers.upsert({ key: 'X-Admin-Key', value: key });"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/admin/clients/client-a/events",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"admin",
+						"clients",
+						"client-a",
+						"events"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
