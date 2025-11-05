@@ -32,7 +32,7 @@ const fastify = Fastify({
   logger: true,
 });
 
-// Custom Content Type Parser for Raw Body 
+// Custom Content Type Parser for Raw Body
 // This parser intercepts 'application/json' requests and reads the body as a Buffer.
 // The HMAC validation NEEDS the raw Buffer/string, not the parsed JSON object.
 fastify.addContentTypeParser(

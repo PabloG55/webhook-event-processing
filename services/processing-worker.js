@@ -62,7 +62,7 @@ async function markStatus(eventId, status, extra = {}) {
   await pgPool.query(sql, params);
 }
 
-// Worker 
+// Worker
 const worker = new Worker(
   PROCESSING_QUEUE_NAME,
   async (job) => {

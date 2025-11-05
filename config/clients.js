@@ -17,7 +17,7 @@ const transformClientA = (rawPayload) => {
       fullName: rawPayload.tenant_name,
       leaseStartDate: leaseStartDate,
       rentAmount: rawPayload.monthly_rent,
-    }
+    },
   };
 };
 

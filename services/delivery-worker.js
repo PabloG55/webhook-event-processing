@@ -198,8 +198,7 @@ worker.on('failed', async (job, err) => {
       }
       client.release();
     }
-  } catch (_) {
-  }
+  } catch (_) {}
 });
 
 // Shutdown
@@ -208,8 +207,7 @@ const shutdown = async () => {
     await worker.close();
     await redisConnection.quit();
     await pgPool.end();
-  } catch (e) {
-  }
+  } catch (e) {}
   process.exit(0);
 };
 

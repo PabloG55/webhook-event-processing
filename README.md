@@ -42,10 +42,10 @@ Set in `.env` (already included):
   - Response: `202 { status: 'queued', eventId }` or `401` on bad signature
   - Idempotency: duplicates within 5 minutes return `202` with the first eventId
 
-- GET `/admin/clients/:clientId/events?limit=100`
+- GET `/admin/clients/:clientId/events`
 
   - Optional header `X-Admin-Key: <ADMIN_API_KEY>` if configured
-  - Returns last N events with delivery summaries
+  - Returns last 100 events with delivery summaries
 
 - GET `/health`
   - Returns `{ status: 'ok' }` if Postgres and Redis are reachable
@@ -54,8 +54,8 @@ Set in `.env` (already included):
 
 Import both files from the `postman/` folder:
 
-- `postman/WebhookService.postman_collection.json`
-- `postman/local.postman_environment.json`
+- `postman/WebhookEventProcessingService.postman_collection.json`
+- `postman/WebhookService-Local.postman_environment.json`
 
 Then:
 
